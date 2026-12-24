@@ -10,8 +10,8 @@
  * meet WCAG 2.2 AA contrast (see docs/DESIGN_SYSTEM.md).
  */
 @theme {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
   --color-brand-50: #eef7f6;
   --color-brand-100: #d5edea;

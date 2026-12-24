@@ -7,7 +7,7 @@
 - Brand teal `brand-50…950` (primary actions `brand-700`, 7:1 on white).
 - Clay accent `clay-50…700` (text use `clay-600`+ only; `clay-500` is decorative).
 - Neutrals: `ink` (text), `muted` (secondary text, ≥4.5:1 on canvas), `line` (borders), `canvas` (page), `surface`.
-- Type: Plus Jakarta Sans (UI), Fraunces (display headings).
+- Type: Atkinson Hyperlegible Next (body and UI, chosen for low-vision legibility), Bricolage Grotesque (`font-display`: page titles and headings).
 - Radius `--radius-card` 1.25rem; shadows `--shadow-card`, `--shadow-lift`; motion rules below.
 
 ## Components (`src/components/ui`)
