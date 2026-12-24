@@ -7,6 +7,8 @@ import * as THREE from "three";
  * Decorative WebGL background: floating glass-like solids and a slowly
  * drifting network of connected nodes (the "connected community" idea).
  *
+ * - Scrolling pushes the solids apart and gathers the nodes into one connected
+ *   globe: scattered options becoming a community.
  * - Purely decorative (aria-hidden, pointer-events none).
  * - Renders a single still frame when the user prefers reduced motion.
  * - Pauses when off-screen or when the tab is hidden.
@@ -89,10 +91,21 @@ export default function HeroScene() {
     const positions = new Float32Array(NODES * 3);
     const velocities = new Float32Array(NODES * 3);
     const bounds = { x: 13, y: 7, z: 4 };
+    // `positions` is what is drawn: a blend of `drift` (free floating) and `globe`.
+    const drift = new Float32Array(NODES * 3);
+    const globe = new Float32Array(NODES * 3);
+    const globeRadius = 3.6;
     for (let i = 0; i < NODES; i++) {
-      positions[i * 3] = (Math.random() * 2 - 1) * bounds.x;
-      positions[i * 3 + 1] = (Math.random() * 2 - 1) * bounds.y;
-      positions[i * 3 + 2] = (Math.random() * 2 - 1) * bounds.z - 2;
+      drift[i * 3] = (Math.random() * 2 - 1) * bounds.x;
+      drift[i * 3 + 1] = (Math.random() * 2 - 1) * bounds.y;
+      drift[i * 3 + 2] = (Math.random() * 2 - 1) * bounds.z - 2;
+      // Evenly spread points on a sphere (golden-angle spiral).
+      const y = 1 - (2 * (i + 0.5)) / NODES;
+      const ring = Math.sqrt(1 - y * y);
+      const angle = i * Math.PI * (3 - Math.sqrt(5));
+      globe[i * 3] = 4.6 + Math.cos(angle) * ring * globeRadius;
+      globe[i * 3 + 1] = y * globeRadius;
+      globe[i * 3 + 2] = -1 + Math.sin(angle) * ring * globeRadius;
       velocities[i * 3] = (Math.random() - 0.5) * 0.006;
       velocities[i * 3 + 1] = (Math.random() - 0.5) * 0.006;
       velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.003;
@@ -107,16 +120,19 @@ export default function HeroScene() {
     const lineGeo = track(new THREE.BufferGeometry());
     lineGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
     lineGeo.setDrawRange(0, 0);
-    const lines = new THREE.LineSegments(lineGeo, track(new THREE.LineBasicMaterial({ color: teal, transparent: true, opacity: 0.22 })));
+    const lineMat = track(new THREE.LineBasicMaterial({ color: teal, transparent: true, opacity: 0.22 }));
+    const lines = new THREE.LineSegments(lineGeo, lineMat);
     scene.add(lines);
 
-    function updateNetwork() {
+    function updateNetwork(gather: number) {
+      const link = LINK - gather * 0.7;
       for (let i = 0; i < NODES; i++) {
         for (let a = 0; a < 3; a++) {
           const idx = i * 3 + a;
-          positions[idx] += velocities[idx];
+          drift[idx] += velocities[idx];
           const limit = a === 0 ? bounds.x : a === 1 ? bounds.y : bounds.z;
-          if (Math.abs(positions[idx]) > limit) velocities[idx] *= -1;
+          if (Math.abs(drift[idx]) > limit) velocities[idx] *= -1;
+          positions[idx] = drift[idx] + (globe[idx] - drift[idx]) * gather;
         }
       }
       let seg = 0;
@@ -125,7 +141,7 @@ export default function HeroScene() {
           const dx = positions[i * 3] - positions[j * 3];
           const dy = positions[i * 3 + 1] - positions[j * 3 + 1];
           const dz = positions[i * 3 + 2] - positions[j * 3 + 2];
-          if (dx * dx + dy * dy + dz * dz < LINK * LINK) {
+          if (dx * dx + dy * dy + dz * dz < link * link) {
             linePos.set([positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2], positions[j * 3], positions[j * 3 + 1], positions[j * 3 + 2]], seg * 6);
             seg++;
           }
@@ -161,24 +177,36 @@ export default function HeroScene() {
     };
     window.addEventListener("pointermove", onMove, { passive: true });
 
-    const clock = new THREE.Clock();
+    // 0 at the top of the page, 1 once most of the hero has scrolled past.
+    const scroll = { value: 0, target: 0 };
+    const onScroll = () => {
+      scroll.target = Math.min(1, Math.max(0, window.scrollY / (mount.clientHeight * 0.6)));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    const startedAt = performance.now();
     let raf = 0;
     let visible = true;
 
     function frame() {
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - startedAt) / 1000;
       pointer.x += (pointer.tx - pointer.x) * 0.04;
       pointer.y += (pointer.ty - pointer.y) * 0.04;
+      scroll.value += (scroll.target - scroll.value) * 0.08;
+      const gather = scroll.value * scroll.value * (3 - 2 * scroll.value);
+      const spread = 1 + gather * 0.75;
       for (const m of solids) {
         const { base, spin, phase } = m.userData as { base: THREE.Vector3; spin: number; phase: number };
         m.rotation.x = t * spin * 0.8 + phase;
         m.rotation.y = t * spin;
-        m.position.y = base.y + Math.sin(t * 0.6 + phase) * 0.35;
-        m.position.x = base.x + Math.cos(t * 0.4 + phase) * 0.15;
+        m.position.y = base.y * spread + Math.sin(t * 0.6 + phase) * 0.35;
+        m.position.x = 4.6 + (base.x - 4.6) * spread + Math.cos(t * 0.4 + phase) * 0.15;
       }
       scene.rotation.y = pointer.x * 0.12;
       scene.rotation.x = pointer.y * 0.06;
-      updateNetwork();
+      lineMat.opacity = 0.22 + gather * 0.33;
+      updateNetwork(gather);
       renderer.render(scene, camera);
     }
     function loop() {
@@ -211,6 +239,7 @@ export default function HeroScene() {
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibility);
       disposables.forEach((d) => d.dispose());
       renderer.dispose();

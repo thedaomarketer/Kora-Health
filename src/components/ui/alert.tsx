@@ -17,17 +17,27 @@ export function Alert({
   children,
   className,
   role,
+  drawCheck = false,
 }: {
   tone?: Tone;
   title?: ReactNode;
   children?: ReactNode;
   className?: string;
   role?: "alert" | "status";
+  /** Draws the tick in: for a success the user just caused. */
+  drawCheck?: boolean;
 }) {
   const { box, Icon } = styles[tone];
   return (
     <div role={role} className={cn("flex gap-3 rounded-2xl p-4 text-sm ring-1 ring-inset", box, className)}>
-      <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+      {drawCheck ? (
+        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="check-draw mt-0.5 size-5 shrink-0">
+          <circle cx="12" cy="12" r="10" />
+          <path d="m8 12 3 3 5-6" />
+        </svg>
+      ) : (
+        <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+      )}
       <div className="min-w-0 space-y-1">
         {title ? <p className="font-semibold">{title}</p> : null}
         {children ? <div className="leading-relaxed">{children}</div> : null}

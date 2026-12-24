@@ -6,8 +6,8 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent" | "invers
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-colors duration-150 " +
-  "disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 " +
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[color,background-color,box-shadow,scale] duration-150 active:scale-[0.97] " +
+  "disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 " +
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-500 select-none";
 
 const variants: Record<Variant, string> = {

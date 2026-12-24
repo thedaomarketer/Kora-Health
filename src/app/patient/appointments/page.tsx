@@ -22,7 +22,7 @@ export default async function PatientAppointments({ searchParams }: PageProps<"/
     <>
       <PageHeader title="Appointments" description="Requests you've sent and appointments providers have confirmed." actions={<ButtonLink href="/providers">Request an appointment</ButtonLink>} />
       {sp.requested ? (
-        <Alert tone="success" title="Request sent" className="mb-6">
+        <Alert tone="success" drawCheck role="status" title="Request sent" className="mb-6">
           The provider will confirm or decline your request. You&apos;ll get a notification in Kora.
         </Alert>
       ) : null}

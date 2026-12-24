@@ -4,7 +4,6 @@ import {
   BadgeCheck,
   CalendarCheck2,
   ClipboardList,
-  Compass,
   FileLock2,
   HandHeart,
   HeartHandshake,
@@ -25,7 +24,9 @@ import { Alert } from "@/components/ui/alert";
 import { ProviderCard } from "@/components/directory/provider-card";
 import { HeroVisual } from "@/components/marketing/hero-visual";
 import { HeroBackground } from "@/components/marketing/hero-background";
+import { HowItWorks } from "@/components/marketing/how-it-works";
 import { Reveal } from "@/components/marketing/reveal";
+import { Words } from "@/components/marketing/words";
 import { getReferenceData, searchProviders, type ProviderSummary, type ReferenceData } from "@/lib/directory";
 import { asAnon } from "@/lib/db";
 import { features } from "@/lib/env";
@@ -54,30 +55,30 @@ export default async function HomePage() {
     <>
       <Hero specialties={data?.ref.specialties ?? []} />
       <SpecialtyMarquee specialties={data?.ref.specialties ?? []} />
-      <Reveal><SearchSection ref_={data?.ref ?? null} /></Reveal>
-      <Reveal><AiSection /></Reveal>
-      <Reveal><HowItWorks /></Reveal>
-      <Reveal><FindProvider providers={data?.featured ?? []} /></Reveal>
-      <Reveal><Specialties specialties={data?.ref.specialties ?? []} /></Reveal>
-      <Reveal><ConnectedData integrations={data?.integrations ?? []} /></Reveal>
-      <Reveal><ProviderOnboarding /></Reveal>
-      <Reveal><PrivacySecurity /></Reveal>
-      <Reveal><Community /></Reveal>
-      <Reveal><Faq /></Reveal>
-      <Reveal><FinalCta /></Reveal>
+      <SearchSection ref_={data?.ref ?? null} />
+      <AiSection />
+      <HowItWorks />
+      <FindProvider providers={data?.featured ?? []} />
+      <Specialties specialties={data?.ref.specialties ?? []} />
+      <ConnectedData integrations={data?.integrations ?? []} />
+      <ProviderOnboarding />
+      <PrivacySecurity />
+      <Community />
+      <Faq />
+      <FinalCta />
     </>
   );
 }
 
 function SectionHeading({ eyebrow, title, description, id }: { eyebrow: string; title: string; description?: string; id: string }) {
   return (
-    <div className="max-w-2xl">
+    <Reveal variant="words" className="max-w-2xl">
       <p className="text-sm font-semibold uppercase tracking-wider text-brand-700">{eyebrow}</p>
       <h2 id={id} className="mt-2 font-display text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-        {title}
+        <Words text={title} />
       </h2>
       {description ? <p className="mt-4 text-lg leading-relaxed text-muted">{description}</p> : null}
-    </div>
+    </Reveal>
   );
 }
 
@@ -157,7 +158,7 @@ function SpecialtyMarquee({ specialties }: { specialties: ReferenceData["special
 function SearchSection({ ref_ }: { ref_: ReferenceData | null }) {
   return (
     <section aria-labelledby="search-title" className="container-page -mt-4 pb-16">
-      <div className="rounded-[2rem] bg-white p-6 shadow-[var(--shadow-lift)] ring-1 ring-line/70 sm:p-8">
+      <Reveal variant="up" className="rounded-[2rem] bg-white p-6 shadow-[var(--shadow-lift)] ring-1 ring-line/70 sm:p-8">
         <h2 id="search-title" className="text-xl font-semibold text-ink">
           Search healthcare professionals
         </h2>
@@ -217,7 +218,7 @@ function SearchSection({ ref_ }: { ref_: ReferenceData | null }) {
             License-verified only
           </Link>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -235,7 +236,7 @@ function AiSection() {
   return (
     <section aria-labelledby="ai-title" className="bg-brand-900 py-20 text-white">
       <div className="container-page grid gap-12 lg:grid-cols-2 lg:items-center">
-        <div>
+        <Reveal variant="left">
           <p className="text-sm font-semibold uppercase tracking-wider text-clay-200">Kora AI</p>
           <h2 id="ai-title" className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             A health navigation assistant — not a doctor
@@ -250,8 +251,8 @@ function AiSection() {
               <Sparkles aria-hidden className="size-5" /> Talk to Kora AI
             </ButtonLink>
           </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        </Reveal>
+        <Reveal variant="stagger" className="grid gap-4 sm:grid-cols-2">
           <div className="rounded-3xl bg-white/5 p-6 ring-1 ring-white/15">
             <h3 className="font-semibold text-white">Kora AI can</h3>
             <ul className="mt-4 space-y-3 text-sm text-brand-100">
@@ -273,33 +274,8 @@ function AiSection() {
             </ul>
             <p className="mt-5 rounded-2xl bg-clay-600/30 p-3 text-xs leading-relaxed text-white">{EMERGENCY_NOTE}</p>
           </div>
-        </div>
+        </Reveal>
       </div>
-    </section>
-  );
-}
-
-/* 4. How it works ---------------------------------------------------------- */
-function HowItWorks() {
-  const steps = [
-    { Icon: Compass, title: "Discover", text: "Search professionals by specialty, location, language, care type and more." },
-    { Icon: HeartHandshake, title: "Connect", text: "Save providers, request an appointment and message securely once connected." },
-    { Icon: Sparkles, title: "Understand", text: "Use Kora AI to organize your concerns and prepare questions — in plain language." },
-    { Icon: CalendarCheck2, title: "Access care", text: "Get confirmations, reminders and details for virtual or in-person visits." },
-  ];
-  return (
-    <section id="how-it-works" aria-labelledby="how-title" className="container-page scroll-mt-20 py-20">
-      <SectionHeading id="how-title" eyebrow="How Kora works" title="From first search to your appointment" />
-      <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map(({ Icon, title, text }, i) => (
-          <li key={title} className="relative rounded-3xl bg-white p-6 shadow-[var(--shadow-card)] ring-1 ring-line/70">
-            <span className="text-sm font-semibold text-clay-600">Step {i + 1}</span>
-            <Icon aria-hidden className="mt-3 size-7 text-brand-700" />
-            <h3 className="mt-3 text-lg font-semibold text-ink">{title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }
@@ -328,13 +304,13 @@ function FindProvider({ providers }: { providers: ProviderSummary[] }) {
                 shown for testing only.
               </Alert>
             ) : null}
-            <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <Reveal as="ul" variant="stagger" className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {providers.map((p) => (
                 <li key={p.id}>
                   <ProviderCard provider={p} />
                 </li>
               ))}
-            </ul>
+            </Reveal>
           </>
         ) : (
           <p className="mt-8 rounded-3xl bg-canvas p-8 text-center text-muted">
@@ -352,19 +328,19 @@ function Specialties({ specialties }: { specialties: ReferenceData["specialties"
   return (
     <section aria-labelledby="spec-title" className="container-page py-20">
       <SectionHeading id="spec-title" eyebrow="Healthcare specialties" title="Care for every part of your health" />
-      <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <Reveal as="ul" variant="stagger" className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {specialties.slice(0, 16).map((s) => (
           <li key={s.slug}>
             <Link
               href={`/providers?specialty=${s.slug}`}
-              className="group flex h-full flex-col rounded-2xl bg-white p-4 ring-1 ring-line/80 transition hover:ring-brand-300 hover:shadow-[var(--shadow-card)]"
+              className="group flex h-full flex-col rounded-2xl bg-white p-4 ring-1 ring-line/80 transition duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-card)] hover:ring-brand-300"
             >
               <span className="font-semibold text-ink group-hover:text-brand-800">{s.name}</span>
               <span className="mt-1 line-clamp-2 text-sm text-muted">{s.description}</span>
             </Link>
           </li>
         ))}
-      </ul>
+      </Reveal>
       <Link href="/providers" className="mt-6 inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline">
         See all specialties <ArrowRight aria-hidden className="size-4" />
       </Link>
@@ -446,7 +422,7 @@ function ProviderOnboarding() {
             </ButtonLink>
           </div>
         </div>
-        <ol className="grid gap-4 sm:grid-cols-2">
+        <Reveal as="ol" variant="stagger" className="grid gap-4 sm:grid-cols-2">
           {steps.map(({ Icon, title, text }) => (
             <li key={title} className="rounded-3xl bg-white p-6 ring-1 ring-line/80">
               <Icon aria-hidden className="size-6 text-clay-600" />
@@ -454,7 +430,7 @@ function ProviderOnboarding() {
               <p className="mt-1.5 text-sm text-muted">{text}</p>
             </li>
           ))}
-        </ol>
+        </Reveal>
       </div>
     </section>
   );
@@ -477,7 +453,7 @@ function PrivacySecurity() {
           title="Health information deserves the highest care"
           description="Kora collects only what's needed to help you find and access care. Information is encrypted in transit and stored on infrastructure that encrypts data at rest."
         />
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <Reveal as="ul" variant="stagger" className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {items.map(({ Icon, title, text }) => (
             <li key={title}>
               <div className="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-700">
@@ -487,7 +463,7 @@ function PrivacySecurity() {
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
             </li>
           ))}
-        </ul>
+        </Reveal>
         <Link href="/security" className="mt-8 inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline">
           How we protect your information <ArrowRight aria-hidden className="size-4" />
         </Link>
@@ -500,7 +476,7 @@ function PrivacySecurity() {
 function Community() {
   return (
     <section aria-labelledby="community-title" className="container-page py-20">
-      <div className="overflow-hidden rounded-[2rem] bg-clay-50 p-8 ring-1 ring-clay-100 sm:p-12">
+      <Reveal variant="scale" className="overflow-hidden rounded-[2rem] bg-clay-50 p-8 ring-1 ring-clay-100 sm:p-12">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
             <p className="text-sm font-semibold uppercase tracking-wider text-clay-700">Community</p>
@@ -532,7 +508,7 @@ function Community() {
             })}
           </ul>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }
@@ -570,7 +546,7 @@ function Faq() {
     <section id="faq" aria-labelledby="faq-title" className="bg-white py-20">
       <div className="container-page grid gap-10 lg:grid-cols-[1fr_1.6fr]">
         <SectionHeading id="faq-title" eyebrow="FAQ" title="Questions, answered" />
-        <div className="divide-y divide-line rounded-3xl ring-1 ring-line">
+        <Reveal variant="right" className="divide-y divide-line rounded-3xl ring-1 ring-line">
           {FAQ.map((item) => (
             <details key={item.q} className="group px-6 py-5 [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
@@ -582,7 +558,7 @@ function Faq() {
               <p className="mt-3 leading-relaxed text-muted">{item.a}</p>
             </details>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -592,7 +568,7 @@ function Faq() {
 function FinalCta() {
   return (
     <section aria-labelledby="cta-title" className="container-page py-20">
-      <div className="relative overflow-hidden rounded-[2rem] bg-brand-800 px-6 py-14 text-center text-white sm:px-12">
+      <Reveal variant="scale" className="relative overflow-hidden rounded-[2rem] bg-brand-800 px-6 py-14 text-center text-white sm:px-12">
         <div aria-hidden className="absolute -right-24 -top-24 size-72 rounded-full bg-brand-600/40 blur-3xl" />
         <div aria-hidden className="absolute -bottom-24 -left-24 size-72 rounded-full bg-clay-500/30 blur-3xl" />
         <h2 id="cta-title" className="relative font-display text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -609,7 +585,7 @@ function FinalCta() {
             Create free account
           </ButtonLink>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

@@ -15,7 +15,7 @@ export async function SiteHeader() {
   const user = await getSessionUser();
   const home = user ? homePathFor(user) : null;
   return (
-    <header className="sticky top-0 z-40 border-b border-line/60 bg-canvas/85 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/75">
+    <header className="[view-transition-name:site-header] sticky top-0 z-40 border-b border-line/60 bg-canvas/85 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/75">
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="rounded-lg" aria-label="Kora Health home">
           <KoraLogo />
