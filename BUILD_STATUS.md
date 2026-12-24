@@ -28,7 +28,7 @@ _Last updated: 2026-12-24_
 
 ## Blocked (needs owner decision or access)
 
-- **Database connection**: hosted Supabase (ca-central-1) has all 10 migrations applied, no seed data. Still needed from the owner: create the `kora_app` login role, and add `DATABASE_CA_CERT` in Vercel (see `docs/DEPLOYMENT.md`). The `DATABASE_URL` saved in Vercel is not a valid URL, so every Vercel build currently fails (`Invalid environment configuration: DATABASE_URL`); it must be re-entered. Attachments and account deletion also need the service-role key; email delivery is untested. The free Supabase plan pauses idle projects.
+- **Database connection**: hosted Supabase (ca-central-1) has all 10 migrations applied, no seed data. Still needed from the owner: create the `kora_app` login role, and add `DATABASE_CA_CERT` in Vercel (see `docs/DEPLOYMENT.md`). The `DATABASE_URL` saved in Vercel does not start with `postgres`, so every Vercel build currently fails (`Invalid environment configuration: DATABASE_URL`); it must be re-entered. Attachments and account deletion also need the service-role key; email delivery is untested. The free Supabase plan pauses idle projects.
 - **Kora AI live testing**: no Anthropic API key configured; the model path is typechecked but has not been exercised end-to-end. A red-team safety evaluation is required before enabling.
 - **Stripe**: pricing not decided; plans inactive; webhook untested against Stripe.
 - **Legal**: Privacy Policy and Terms are drafts pending legal review; no privacy impact assessment yet. No compliance claims are made.
@@ -49,12 +49,12 @@ _Last updated: 2026-12-24_
 
 ## Security issues
 
-- `npm audit` (2026-12-24) reports new advisories, including critical ones for `next` <= 16.4.4 (fixed in 16.5.3) and high for `zod` < 4.6.6. Not yet upgraded.
+- `npm audit` clean as of 2026-12-24, after upgrading to `next` 16.5.3 and `zod` 4.6.7. New advisories appear often: re-run before each release.
 - No open critical/high issues found in review of Kora code. Residual risks: English-only safety classifier; reliance on correct production role/TLS setup; drafts of legal documents.
 
 ## Next priorities
 
-1. Finish the database connection (above), upgrade `next` and `zod`, then run the production checklist.
+1. Finish the database connection (above), then run the production checklist.
 2. Add Anthropic key in a staging environment; run AI red-team evaluation; clinical advisor review of safety responses.
 3. Email notifications (Supabase SMTP/Resend) with content-free templates.
 4. Provider document upload UI for verification; verifier SOP.
