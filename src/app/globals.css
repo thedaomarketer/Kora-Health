@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Room to pin the scroll story: wide, tall enough, and motion is welcome. */
+@custom-variant pin (@media (width >= 64rem) and (height >= 42rem) and (prefers-reduced-motion: no-preference));
+
 /*
  * Kora Health design tokens.
  * Brand: deep teal (trust, care) + warm clay accent (human, community)
@@ -7,8 +10,8 @@
  * meet WCAG 2.2 AA contrast (see docs/DESIGN_SYSTEM.md).
  */
 @theme {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-heading), var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
   --color-brand-50: #eef7f6;
   --color-brand-100: #d5edea;
@@ -152,4 +155,77 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-aurora, .float-slow, .float-slower, .text-shimmer, .marquee { animation: none !important; }
+}
+
+/* ---- Scroll reveals (components/marketing/reveal.tsx) -------------------- */
+[data-reveal]:not([data-reveal="stagger"], [data-reveal="words"]),
+[data-reveal="stagger"] > *,
+[data-reveal="words"] > *,
+.reveal-word {
+  transition: opacity 0.7s ease-out, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal-word { display: inline-block; transition-delay: calc(var(--i) * 55ms); }
+[data-reveal="up"][data-hidden] { opacity: 0; translate: 0 1.5rem; }
+/* Sideways travel only where there is room for it, so phones never overflow. */
+[data-reveal="left"][data-hidden], [data-reveal="right"][data-hidden] { opacity: 0; translate: 0 1.5rem; }
+@media (width >= 64rem) {
+  [data-reveal="left"][data-hidden] { translate: -2.5rem 0; }
+  [data-reveal="right"][data-hidden] { translate: 2.5rem 0; }
+}
+[data-reveal="scale"][data-hidden] { opacity: 0; scale: 0.94; }
+[data-reveal="stagger"][data-hidden] > * { opacity: 0; translate: 0 2rem; }
+[data-reveal="stagger"] > :nth-child(4n + 2) { transition-delay: 90ms; }
+[data-reveal="stagger"] > :nth-child(4n + 3) { transition-delay: 180ms; }
+[data-reveal="stagger"] > :nth-child(4n) { transition-delay: 270ms; }
+[data-reveal="words"][data-hidden] > :not(:has(.reveal-word)) { opacity: 0; translate: 0 0.75rem; }
+[data-reveal="words"][data-hidden] .reveal-word { opacity: 0; translate: 0 0.6em; }
+
+/* ---- Feedback ------------------------------------------------------------ */
+.icon-pop { animation: icon-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes icon-pop {
+  0% { scale: 0.5; }
+  60% { scale: 1.25; }
+  100% { scale: 1; }
+}
+.check-draw circle { stroke-dasharray: 64; animation: draw 0.5s ease-out both; }
+.check-draw path { stroke-dasharray: 16; animation: draw-tick 0.3s 0.4s ease-out both; }
+@keyframes draw {
+  from { stroke-dashoffset: 64; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes draw-tick {
+  from { stroke-dashoffset: 16; }
+  to { stroke-dashoffset: 0; }
+}
+.link-pending {
+  position: absolute;
+  inset: 0 1.25rem auto;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--color-brand-500), transparent) 0 0 / 50% 100% no-repeat;
+  /* Quick navigations never flash the bar. */
+  animation: link-pending 1s 0.12s ease-in-out infinite both;
+}
+@keyframes link-pending {
+  from { background-position: -100% 0; }
+  to { background-position: 200% 0; }
+}
+
+/* ---- Page transitions ---------------------------------------------------- */
+::view-transition-group(site-header) { z-index: 100; animation: none; }
+::view-transition-old(.page-exit) { animation: vt-fade 0.12s ease-in reverse both; }
+::view-transition-new(.page-enter) { animation: vt-fade 0.25s 0.08s ease-out both, vt-rise 0.35s ease-out both; }
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes vt-rise { from { transform: translateY(12px); } }
+::view-transition-group(.morph) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(.morph), ::view-transition-new(.morph) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+/* Old text leaves before the new text arrives, so they never overlap legibly. */
+::view-transition-old(.morph) { animation-duration: 0.12s; }
+::view-transition-new(.morph) { animation-duration: 0.28s; animation-delay: 0.08s; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

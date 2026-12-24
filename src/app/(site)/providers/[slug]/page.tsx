@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Bookmark, BookmarkCheck, Building2, CalendarPlus, Clock, Info, Languages, MapPin, Monitor, Wallet } from "lucide-react";
+import { Building2, CalendarPlus, Clock, Info, Languages, MapPin, Monitor, Wallet } from "lucide-react";
 import { ProviderInitials } from "@/components/directory/provider-card";
+import { SaveButton } from "@/components/directory/save-button";
 import { ReportDialog } from "@/components/report-dialog";
 import { Alert } from "@/components/ui/alert";
 import { Badge, DemoBadge, VerificationBadge } from "@/components/ui/badge";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { getSessionUser } from "@/lib/auth/session";
 import { LANGUAGES, PAYMENT_OPTIONS, COUNTRIES } from "@/lib/constants";
@@ -63,9 +65,12 @@ export default async function ProviderProfilePage({ params }: PageProps<"/provid
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
           {/* Header */}
+          <ViewTransition name={`provider-${provider.id}`} share="morph" default="none">
           <Card className="p-6 sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-              <ProviderInitials name={provider.display_name} className="size-20 text-2xl" />
+              <ViewTransition name={`provider-avatar-${provider.id}`} share="morph" default="none">
+                <ProviderInitials name={provider.display_name} className="size-20 text-2xl" />
+              </ViewTransition>
               <div className="min-w-0 flex-1">
                 <h1 className="font-display text-3xl font-semibold tracking-tight text-ink">
                   {name}
@@ -85,6 +90,7 @@ export default async function ProviderProfilePage({ params }: PageProps<"/provid
             </div>
             <VerificationExplainer status={provider.verification_status} verifiedAt={provider.verified_at} />
           </Card>
+          </ViewTransition>
 
           {provider.bio ? (
             <Card>
@@ -185,10 +191,7 @@ export default async function ProviderProfilePage({ params }: PageProps<"/provid
                 <input type="hidden" name="providerId" value={provider.id} />
                 <input type="hidden" name="slug" value={provider.slug} />
                 <input type="hidden" name="save" value={saved ? "0" : "1"} />
-                <Button type="submit" variant="secondary" className="w-full" aria-pressed={saved}>
-                  {saved ? <BookmarkCheck aria-hidden className="size-5 text-brand-700" /> : <Bookmark aria-hidden className="size-5" />}
-                  {saved ? "Saved" : "Save provider"}
-                </Button>
+                <SaveButton saved={saved} />
               </form>
             ) : null}
             <p className="mt-4 flex gap-2 text-xs text-muted">

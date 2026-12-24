@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap", axes: ["opsz"] });
+// Body: drawn for low-vision readers, with unmistakable I/l/1 and O/0 (names, times, license numbers).
+const body = Atkinson_Hyperlegible_Next({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+const heading = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-heading", display: "swap", axes: ["opsz"] });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
@@ -37,7 +38,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   // per-request CSP nonce (set in src/proxy.ts) requires.
   await headers();
   return (
-    <html lang="en" className={`${jakarta.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${body.variable} ${heading.variable}`}>
       <body className="min-h-dvh">
         <a href="#main" className="skip-link">
           Skip to main content

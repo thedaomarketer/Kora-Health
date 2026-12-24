@@ -53,7 +53,7 @@ export async function AppShell({ user, nav, children, area }: { user: SessionUse
   const isAdmin = hasAdminRole(user);
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-white/90 backdrop-blur">
+      <header className="[view-transition-name:site-header] sticky top-0 z-40 border-b border-line/70 bg-white/90 backdrop-blur">
         <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Link href="/" aria-label="Kora Health home" className="rounded-lg">

@@ -1,8 +1,8 @@
 # Build status
 
-_Last updated: 2026-09-29_
+_Last updated: 2026-12-24_
 
-**Overall: feature-complete MVP, verified locally. Not production-ready** — see Blocked and Known issues. Nothing is deployed and no cloud resources have been created.
+**Overall: feature-complete MVP, verified locally. Not production-ready** — see Blocked and Known issues. The site is deployed on Vercel without a working database connection; the hosted Supabase project has the schema but the app cannot log in to it yet.
 
 ## Completed
 
@@ -20,6 +20,7 @@ _Last updated: 2026-09-29_
 | 10 Payments | Stripe Checkout, portal, verified idempotent webhook; plans inactive until priced | Typecheck; not run against Stripe |
 | 11–12 Hardening, a11y, perf | Security review (injection, CSRF, redirects, data exposure, logging, TLS); axe WCAG 2.2 AA clean on 34 pages desktop + mobile; no mobile overflow; SEO (metadata, robots, sitemap excluding sample data) | Tests above; npm audit 0 vulnerabilities |
 | 13 Deployment prep | `vercel.json` cron, `.env.example`, CI workflow (lint, types, unit, DB, build, audit, full E2E), `docs/DEPLOYMENT.md` | CI not yet run on GitHub |
+| 14 Motion & UI polish | Pinned "How it works" scroll story; 3D hero gathers into a globe on scroll; staggered/word reveals; card-to-profile and page view transitions; loading skeletons; save and request-sent feedback. Reduced-motion and small-screen fallbacks | `tests/e2e/motion.spec.ts`, axe desktop + mobile |
 
 ## In progress
 
@@ -27,7 +28,7 @@ _Last updated: 2026-09-29_
 
 ## Blocked (needs owner decision or access)
 
-- **Cloud provisioning**: no Supabase or Vercel project exists for Kora. Creating them has cost/ownership implications — awaiting approval. Until then, attachments (Storage), real email delivery, and production deployment are untested.
+- **Database connection**: hosted Supabase (ca-central-1) has all 10 migrations applied, no seed data. Still needed from the owner: create the `kora_app` login role, and add `DATABASE_CA_CERT` in Vercel (see `docs/DEPLOYMENT.md`). The `DATABASE_URL` saved in Vercel does not start with `postgres`, so every Vercel build currently fails (`Invalid environment configuration: DATABASE_URL`); it must be re-entered. Attachments and account deletion also need the service-role key; email delivery is untested. The free Supabase plan pauses idle projects.
 - **Kora AI live testing**: no Anthropic API key configured; the model path is typechecked but has not been exercised end-to-end. A red-team safety evaluation is required before enabling.
 - **Stripe**: pricing not decided; plans inactive; webhook untested against Stripe.
 - **Legal**: Privacy Policy and Terms are drafts pending legal review; no privacy impact assessment yet. No compliance claims are made.
@@ -48,11 +49,12 @@ _Last updated: 2026-09-29_
 
 ## Security issues
 
-- No open critical/high issues found in review. Residual risks: English-only safety classifier; reliance on correct production role/TLS setup; drafts of legal documents.
+- `npm audit` clean as of 2026-12-24, after upgrading to `next` 16.5.3 and `zod` 4.6.7. New advisories appear often: re-run before each release.
+- No open critical/high issues found in review of Kora code. Residual risks: English-only safety classifier; reliance on correct production role/TLS setup; drafts of legal documents.
 
 ## Next priorities
 
-1. Approve and provision Supabase (ca-central-1) + Vercel; run the production checklist.
+1. Finish the database connection (above), then run the production checklist.
 2. Add Anthropic key in a staging environment; run AI red-team evaluation; clinical advisor review of safety responses.
 3. Email notifications (Supabase SMTP/Resend) with content-free templates.
 4. Provider document upload UI for verification; verifier SOP.

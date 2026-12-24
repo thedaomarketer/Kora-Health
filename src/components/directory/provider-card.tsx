@@ -1,9 +1,11 @@
+import { ViewTransition } from "react";
 import Link from "next/link";
 import { Languages, MapPin, Monitor, Building2, CalendarCheck2 } from "lucide-react";
 import { Badge, DemoBadge, VerificationBadge } from "@/components/ui/badge";
 import { LANGUAGES } from "@/lib/constants";
 import { providerFullName, type ProviderSummary } from "@/lib/directory";
 import { cn } from "@/lib/cn";
+import { LinkPending } from "./link-pending";
 
 export function ProviderInitials({ name, className }: { name: string; className?: string }) {
   const initials = name
@@ -30,14 +32,18 @@ export function ProviderCard({ provider, reason }: { provider: ProviderSummary; 
   const location = provider.locations[0];
   const languages = provider.languages.map((l) => LANGUAGES[l] ?? l);
   return (
-    <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-card)] ring-1 ring-line/70 transition-shadow hover:shadow-[var(--shadow-lift)]">
+    <ViewTransition name={`provider-${provider.id}`} share="morph" default="none">
+    <article className="group relative flex h-full flex-col rounded-[var(--radius-card)] bg-surface p-5 shadow-[var(--shadow-card)] ring-1 ring-line/70 transition-[box-shadow,translate] duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
       <div className="flex items-start gap-4">
-        <ProviderInitials name={provider.display_name} />
+        <ViewTransition name={`provider-avatar-${provider.id}`} share="morph" default="none">
+          <ProviderInitials name={provider.display_name} />
+        </ViewTransition>
         <div className="min-w-0 flex-1">
           <h3 className="font-semibold leading-snug text-ink">
             <Link href={`/providers/${provider.slug}`} className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] focus-visible:outline-none">
               {name}
               {provider.post_nominals ? <span className="font-normal text-muted">, {provider.post_nominals}</span> : null}
+              <LinkPending />
             </Link>
           </h3>
           <p className="mt-0.5 text-sm text-muted">
@@ -109,5 +115,6 @@ export function ProviderCard({ provider, reason }: { provider: ProviderSummary; 
         </div>
       ) : null}
     </article>
+    </ViewTransition>
   );
 }
